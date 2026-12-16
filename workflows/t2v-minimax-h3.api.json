@@ -55,22 +55,20 @@
   "123": {
     "class_type": "KSamplerSelect",
     "inputs": {
-      "sampler_name": "res_multistep"
+      "sampler_name": "euler"
     }
   },
   "124": {
-    "class_type": "BasicScheduler",
     "inputs": {
-      "scheduler": "simple",
-      "denoise": 1,
       "model": [
         "127",
         0
       ],
-      "steps": [
-        "136",
-        0
-      ]
+      "steps": 6
+    },
+    "class_type": "HyperFlowSigmas",
+    "_meta": {
+      "title": "HyperFlow Sigmas"
     }
   },
   "125": {
@@ -102,7 +100,7 @@
     "class_type": "BasicGuider",
     "inputs": {
       "model": [
-        "135",
+        "127",
         0
       ],
       "conditioning": [
@@ -112,10 +110,12 @@
     }
   },
   "127": {
-    "class_type": "UNETLoader",
     "inputs": {
-      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
-      "weight_dtype": "default"
+      "unet_name": "minimax_h3_fl2va_hyperflow_flash_14b-int8_convrot.safetensors"
+    },
+    "class_type": "HyperFlowLoader",
+    "_meta": {
+      "title": "HyperFlow Loader"
     }
   },
   "128": {
@@ -192,69 +192,6 @@
     },
     "_meta": {
       "title": "@seconds"
-    }
-  },
-  "134": {
-    "class_type": "LoraLoaderModelOnly",
-    "inputs": {
-      "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
-      "strength_model": 1,
-      "model": [
-        "127",
-        0
-      ]
-    }
-  },
-  "135": {
-    "class_type": "ComfySwitchNode",
-    "inputs": {
-      "switch": [
-        "139",
-        0
-      ],
-      "on_false": [
-        "127",
-        0
-      ],
-      "on_true": [
-        "134",
-        0
-      ]
-    }
-  },
-  "136": {
-    "class_type": "ComfySwitchNode",
-    "inputs": {
-      "switch": [
-        "139",
-        0
-      ],
-      "on_false": [
-        "137",
-        0
-      ],
-      "on_true": [
-        "138",
-        0
-      ]
-    }
-  },
-  "137": {
-    "class_type": "PrimitiveInt",
-    "inputs": {
-      "value": 20
-    }
-  },
-  "138": {
-    "class_type": "PrimitiveInt",
-    "inputs": {
-      "value": 6
-    }
-  },
-  "139": {
-    "class_type": "PrimitiveBoolean",
-    "inputs": {
-      "value": false
     }
   }
 }

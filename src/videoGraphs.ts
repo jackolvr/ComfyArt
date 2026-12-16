@@ -101,8 +101,8 @@ function refLead(refs: MediaRef[]): string {
   ].filter(Boolean).join(' ')
 }
 
-async function r2v(refs: MediaRef[], prompt: string, aspect: number, duration: number, area: number) {
-  const { graph: g, id } = await loadNamed('r2v-minimax-h3.api.json', 'prompt', 'image', 'seconds', 'seed', 'unet', 'vae', 'scheduler', 'guider', 'save')
+async function r2v(refs: MediaRef[], prompt: string, aspect: number, duration: number, area: number, workflow = 'r2v-minimax-h3.api.json') {
+  const { graph: g, id } = await loadNamed(workflow, 'prompt', 'image', 'seconds', 'seed', 'unet', 'vae', 'scheduler', 'guider', 'save')
   const [w, h] = videoSize(aspect, area)
   Object.assign(g[id.prompt].inputs, { prompt: [refLead(refs), prompt].filter(Boolean).join('\n'), width: w, height: h })
   delete g[id.image]
@@ -145,7 +145,7 @@ export async function motionGraph(image: string, video: string, prompt: string, 
   const [width, height] = videoSize(aspect, area)
   const custom = await customGraph('motion', { image, video, prompt: prompt || 'The character performs the motion of the video.', width, height, seconds: duration })
   if (custom) return custom
-  const { g, id } = await r2v([{ file: image, kind: 'image' }], `${prompt ? `${prompt}\n` : ''}The character from <Picture 1> performs exactly the body motion of the control pose video.`, aspect, duration, area)
+  const { g, id } = await r2v([{ file: image, kind: 'image' }], `${prompt ? `${prompt}\n` : ''}The character from <Picture 1> performs exactly the body motion of the control pose video.`, aspect, duration, area, 'motion-minimax-h3.api.json')
   Object.assign(g, {
     m1: { class_type: 'LoadVideo', inputs: { file: video } },
     m2: { class_type: 'Video Slice', inputs: { video: ['m1', 0], start_time: 0, duration, strict_duration: false } },

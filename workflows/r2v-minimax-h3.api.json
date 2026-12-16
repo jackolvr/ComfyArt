@@ -58,20 +58,18 @@
   "123": {
     "class_type": "KSamplerSelect",
     "inputs": {
-      "sampler_name": "res_multistep"
+      "sampler_name": "euler"
     }
   },
   "124": {
-    "class_type": "BasicScheduler",
     "inputs": {
-      "scheduler": "simple",
-      "denoise": 1,
       "model": [
         "127",
         0
       ],
-      "steps": 20
+      "steps": 6
     },
+    "class_type": "HyperFlowSigmas",
     "_meta": {
       "title": "@scheduler"
     }
@@ -118,11 +116,10 @@
     }
   },
   "127": {
-    "class_type": "UNETLoader",
     "inputs": {
-      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-      "weight_dtype": "default"
+      "unet_name": "minimax_h3_ref2va_hyperflow_flash_14b-int8_convrot.safetensors"
     },
+    "class_type": "HyperFlowLoader",
     "_meta": {
       "title": "@unet"
     }
