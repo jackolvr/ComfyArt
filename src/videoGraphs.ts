@@ -141,6 +141,10 @@ export async function r2vGraph(refs: MediaRef[], prompt: string, aspect: number,
   return { graph: g, result: id.save }
 }
 
+// 1.0 desenha o esqueleto da pose no video quando a referencia tem linhas luminosas (medido em 16/12/2026) e estica as proporcoes de
+// personagens 3D; 0.6 mantem o personagem fiel e ainda segue o movimento, com menos amplitude.
+const MOTION_CONTROL_STRENGTH = 0.6
+
 export async function motionGraph(image: string, video: string, prompt: string, aspect: number, duration: number, area: number): Promise<Built> {
   const [width, height] = videoSize(aspect, area)
   const custom = await customGraph('motion', { image, video, prompt: prompt || 'The character performs the motion of the video.', width, height, seconds: duration })
@@ -157,7 +161,7 @@ export async function motionGraph(image: string, video: string, prompt: string, 
     m8: { class_type: 'SDPoseKeypointExtractor', inputs: { model: ['m5', 0], vae: ['m5', 2], image: ['m4', 0], batch_size: 16, bboxes: ['m7', 0] } },
     m9: { class_type: 'SDPoseDrawKeypoints', inputs: { keypoints: ['m8', 0], draw_body: true, draw_hands: true, draw_face: true, draw_feet: true, stick_width: 4, face_point_size: 2, score_threshold: 0.5, draw_head: true } },
     m10: { class_type: 'ModelPatchLoader', inputs: { name: 'minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors' } },
-    m11: { class_type: 'MiniMaxH3FunControlNetApply', inputs: { model: [id.unet, 0], model_patch: ['m10', 0], vae: [id.vae, 0], strength: 1, start_percent: 0, end_percent: 1, control_video: ['m9', 0] } },
+    m11: { class_type: 'MiniMaxH3FunControlNetApply', inputs: { model: [id.unet, 0], model_patch: ['m10', 0], vae: [id.vae, 0], strength: MOTION_CONTROL_STRENGTH, start_percent: 0, end_percent: 1, control_video: ['m9', 0] } },
   })
   g[id.scheduler].inputs.model = ['m11', 0]
   g[id.guider].inputs.model = ['m11', 0]
